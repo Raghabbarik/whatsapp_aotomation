@@ -9,7 +9,7 @@ services:
   docker-proxy:
     # Pinned by release tag and digest: this container holds the Docker socket, so a re-pushed tag
     # must not change what runs here.
-    image: tecnativa/docker-socket-proxy:3.4@sha256:176254e4ac5b6d95baa498748b832b7473708154724c5208fbb788efa38a5c28
+    image: tecnativa/docker-socket-proxy:3.4@sha256:c515059ceacd2c91caae8c89476d2bdd16d5380cd87fd408dabc11a1ba106c78
     container_name: openwa-docker-proxy
     profiles: ['docker-proxy']
     restart: unless-stopped
