@@ -6,19 +6,32 @@
   "outputDirectory": "dashboard/dist",
   "rewrites": [
     {
+<<<<<<< Updated upstream
       "source": "/api/(.*)",
       "destination": "/api/proxy?__path=/api/$1"
     },
     {
       "source": "/socket.io/(.*)",
       "destination": "/api/proxy?__path=/socket.io/$1"
+=======
+      "source": "/api/:path((?!proxy(?:$|/)).*)",
+      "destination": "/api/proxy?__path=/api/:path"
+    },
+    {
+      "source": "/socket.io/:path*",
+      "destination": "/api/proxy?__path=/socket.io/:path*"
+>>>>>>> Stashed changes
     },
     {
       "source": "/socket.io",
       "destination": "/api/proxy?__path=/socket.io"
     },
     {
+<<<<<<< Updated upstream
       "source": "/((?!api/|socket\\.io).*)",
+=======
+      "source": "/:path((?!api/|socket\\.io).*)",
+>>>>>>> Stashed changes
       "destination": "/index.html"
     }
   ]
