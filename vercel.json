@@ -6,19 +6,23 @@
   "outputDirectory": "dashboard/dist",
   "rewrites": [
     {
-      "source": "/api/:path((?!proxy(?:$|/)).*)",
-      "destination": "/api/proxy?__path=/api/:path"
+      "source": "/api/:vercelProxyPath((?!proxy(?:$|/)).*)",
+      "destination": "/api/proxy?__path=/api/:vercelProxyPath"
     },
     {
-      "source": "/socket.io/:path*",
-      "destination": "/api/proxy?__path=/socket.io/:path*"
+      "source": "/socket.io/",
+      "destination": "/api/proxy?__path=/socket.io/"
     },
     {
       "source": "/socket.io",
-      "destination": "/api/proxy?__path=/socket.io"
+      "destination": "/api/proxy?__path=/socket.io/"
     },
     {
-      "source": "/:path((?!api/|socket\\.io).*)",
+      "source": "/socket.io/:vercelProxyPath(.*)",
+      "destination": "/api/proxy?__path=/socket.io/:vercelProxyPath"
+    },
+    {
+      "source": "/:vercelSpaPath((?!api(?:/|$)|socket\\.io(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

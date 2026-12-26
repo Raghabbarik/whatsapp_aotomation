@@ -39,12 +39,18 @@ const SKIP_RES_HEADERS = new Set([
   'set-cookie',
 ]);
 
+// Vercel appends rewrite source parameters to the destination query string,
+// which causes NestJS strict query validation to reject requests with 400.
+const INTERNAL_QUERY_PARAMS = new Set(['__path', 'vercelProxyPath', 'vercelSpaPath']);
+
 export default {
   async fetch(request) {
     const incomingUrl = new URL(request.url);
     const params = new URLSearchParams(incomingUrl.searchParams);
     const rawPath = params.get('__path');
-    params.delete('__path');
+    for (const key of INTERNAL_QUERY_PARAMS) {
+      params.delete(key);
+    }
 
     const targetPath = rawPath ? (rawPath.startsWith('/') ? rawPath : `/${rawPath}`) : incomingUrl.pathname;
     const qs = params.toString();
@@ -67,7 +73,7 @@ export default {
         headers,
         body: body && body.byteLength > 0 ? body : undefined,
         redirect: 'manual',
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(45000),
       });
 
       const resHeaders = new Headers();
@@ -75,6 +81,10 @@ export default {
         if (!SKIP_RES_HEADERS.has(key.toLowerCase())) {
           resHeaders.set(key, value);
         }
+      }
+
+      if (!resHeaders.has('cache-control')) {
+        resHeaders.set('cache-control', 'no-store');
       }
 
       if (typeof upstream.headers.getSetCookie === 'function') {
@@ -88,7 +98,14 @@ export default {
         }
       }
 
-      return new Response(upstream.body, {
+      // Fetch Response throws if 204/205/304 or HEAD responses are constructed with a non-null body.
+      const isNullBody =
+        method === 'HEAD' || upstream.status === 204 || upstream.status === 205 || upstream.status === 304;
+      if (isNullBody && upstream.body) {
+        await upstream.body.cancel().catch(() => {});
+      }
+
+      return new Response(isNullBody ? null : upstream.body, {
         status: upstream.status,
         statusText: upstream.statusText,
         headers: resHeaders,
@@ -102,7 +119,7 @@ export default {
         }),
         {
           status: 502,
-          headers: { 'content-type': 'application/json; charset=utf-8' },
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
         },
       );
     }
